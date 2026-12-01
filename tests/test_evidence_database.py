@@ -133,7 +133,16 @@ class EvidenceSynthesisTests(unittest.TestCase):
         self.assertGreater(lo, 1.0)
         self.assertLess(result.peclet_at_free_diffusion[0], 1.0)
         self.assertGreater(result.peclet_at_free_diffusion[1], 1.0)
-        self.assertEqual(len(result.summary_lines()), 8)
+        self.assertAlmostEqual(result.ecm_diffusion_micron2_per_min, 228.0, places=6)
+        down_lo, down_hi = result.tissue_flow_downstream_length_micron
+        up_lo, up_hi = result.tissue_flow_upstream_length_micron
+        self.assertGreater(down_lo, result.length_scale_micron[1])
+        self.assertLess(up_hi, result.length_scale_micron[0])
+        tolerated = result.flow_tolerated_by_tail_bound_micron_per_min
+        self.assertAlmostEqual(tolerated[0], 8.05, delta=0.05)
+        self.assertLess(tolerated[0], result.tissue_flow_velocity_micron_per_min)
+        self.assertIn("ev-ecm-diffusion-frap", result.record_ids)
+        self.assertEqual(len(result.summary_lines()), 10)
 
 
 if __name__ == "__main__":
