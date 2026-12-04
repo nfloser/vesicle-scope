@@ -10,23 +10,22 @@ Python 3.11+ environment:
 ```bash
 python -m pip install vesicle_scope-0.4.0-py3-none-any.whl
 vesiclescope --version
-vesiclescope engine build --output biofvm_transport_runner
+vesiclescope engine build
 vesiclescope workspace init workspace
 ```
 
 The engine build needs Git, a GNU-compatible C++/OpenMP compiler and network access
-to the pinned upstream source. On Windows use `biofvm_transport_runner.exe` as the
-output name. See [engine setup](engine-setup.md) for the platform prerequisites.
+to the pinned upstream source. It writes the runner to the VesicleScope cache,
+where every command that runs simulations finds it by default. See [engine setup](engine-setup.md) for the platform prerequisites.
 
 ## Start the workspace
 
 ```bash
-vesiclescope ui --workspace workspace --runner ./biofvm_transport_runner --revision RELEASE_COMMIT_SHA
+vesiclescope ui --workspace workspace --revision RELEASE_COMMIT_SHA
 ```
 
 Replace `RELEASE_COMMIT_SHA` with the full commit SHA referenced by the v0.4.0 tag.
 For a modified source build, use its actual commit, not the release tag's SHA.
-On Windows replace the runner filename with `biofvm_transport_runner.exe`.
 Open the loopback URL printed by the command. Stop the server with Ctrl+C.
 
 ## Five-minute walkthrough

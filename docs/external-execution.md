@@ -15,7 +15,7 @@ vesiclescope experiment run experiment.json \
   --output run.json
 ```
 
-Grid spacing and timestep are mandatory. VesicleScope does not silently insert numerical defaults into an external user run.
+Grid spacing and timestep are mandatory. `--runner` may be omitted to use the engine built by `vesiclescope engine build`. VesicleScope does not silently insert numerical defaults into an external user run.
 
 The command:
 

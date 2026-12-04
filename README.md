@@ -153,11 +153,10 @@ vesiclescope workspace init ./workspace
 vesiclescope engine build
 vesiclescope ui \
   --workspace ./workspace \
-  --runner ~/.cache/vesiclescope/engines/<reviewed-commit>/biofvm_transport_runner \
   --revision "$(git rev-parse HEAD)"
 ```
 
-The UI binds to `127.0.0.1` by default. It can create/import experiments, derive new provenance-safe variants from synthetic benchmarks, launch runs with explicit numerical settings, inspect stored spatial fields and time series, compare runs at their actual persisted spatial times, and import/export reproducible COMBINE/OMEX projects. The research views keep assay provenance, marker/cargo evidence and explicit unknowns visible; phenotype execution requires an explicit mapping to a study-declared transport experiment. Two-run maps use stable compatible scales, independent or synchronized discrete time navigation and an exact-time right-minus-left view. No intermediate field is interpolated or reconstructed from an end field.
+`--runner` defaults to the engine written by `vesiclescope engine build`; pass it explicitly to use another build. The UI binds to `127.0.0.1` by default. It can create/import experiments, derive new provenance-safe variants from synthetic benchmarks, launch runs with explicit numerical settings, inspect stored spatial fields and time series, compare runs at their actual persisted spatial times, and import/export reproducible COMBINE/OMEX projects. The research views keep assay provenance, marker/cargo evidence and explicit unknowns visible; phenotype execution requires an explicit mapping to a study-declared transport experiment. Two-run maps use stable compatible scales, independent or synchronized discrete time navigation and an exact-time right-minus-left view. No intermediate field is interpolated or reconstructed from an end field.
 
 ## Model-comparison direction
 
