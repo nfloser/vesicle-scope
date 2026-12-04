@@ -49,7 +49,6 @@ vesiclescope workspace init ./workspace
 vesiclescope engine build
 vesiclescope ui \
   --workspace ./workspace \
-  --runner ~/.cache/vesiclescope/engines/<reviewed-commit>/biofvm_transport_runner \
   --revision "$(git rev-parse HEAD)"
 ```
 
