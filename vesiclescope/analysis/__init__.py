@@ -28,8 +28,12 @@ from .donor_boundary import (
 from .advection import (
     AdvectiveSteadyState,
     ReversibleBinding,
+    SectionGeometry,
     advective_steady_state,
+    angle_averaged_fraction_beyond,
+    max_velocity_for_angle_averaged_tail_bound,
     max_velocity_for_tail_bound,
+    scaled_bessel_i0,
 )
 from .reach import (
     LengthScaleInference,
@@ -64,6 +68,10 @@ __all__ = [
     "ReversibleBinding",
     "advective_steady_state",
     "max_velocity_for_tail_bound",
+    "SectionGeometry",
+    "angle_averaged_fraction_beyond",
+    "max_velocity_for_angle_averaged_tail_bound",
+    "scaled_bessel_i0",
     "LengthScaleInference",
     "PerturbedReach",
     "ReachGeometry",

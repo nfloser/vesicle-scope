@@ -10,7 +10,7 @@ Every biological mechanism and parameter needs documented provenance, context an
 
 ## Status
 
-**Current research release: VesicleScope 0.4.0.** The continuum BioFVM path has numerical verification against analytical and synthetic benchmarks. It supports finite donor/recipient geometry, reproducible runs, provenance-bearing experiment and measurement files, explicit experiment batches with deterministic OMEX export, conservative stored-run ensemble summaries and exact persisted-time comparison. The CLI and local evidence-aware workspace expose the same scientific contracts.
+**Current research release: VesicleScope 0.5.0.** The continuum BioFVM path has numerical verification against analytical and synthetic benchmarks. It supports finite donor/recipient geometry, time-dependent release and uptake schedules, reproducible runs, provenance-bearing experiment and measurement files, explicit experiment batches with deterministic OMEX export, conservative stored-run ensemble summaries and exact persisted-time comparison. The CLI and local evidence-aware workspace expose the same scientific contracts.
 
 VesicleScope is **not yet externally biologically validated as a predictive EV model**. Current reviewed numerical examples are synthetic unless explicitly labelled otherwise. Results must continue to distinguish analytical references, synthetic benchmarks, simulations, fitted values and experimental measurements.
 
@@ -35,6 +35,7 @@ See:
 - [blood-derived longitudinal EV measurement workflow](docs/research/blood-ev-longitudinal-workflow.md)
 - [EV evidence registry and cross-source synthesis](docs/research/evidence-registry.md)
 - [Colombo 2025 length-scale constraint](docs/research/colombo-length-scale-constraint.md)
+- [advection and reversible ECM binding](docs/research/advection-ecm-binding.md)
 - [time-resolved dose-response for exposures](docs/research/dose-response-exposure-model.md)
 - [hormone/stimulus perturbation and EV phenotype model](docs/research/hormone-ev-perturbation-model.md)
 - [EV measurement and phenotype workspace](docs/research-workspace-ui.md)
@@ -76,23 +77,19 @@ VesicleScope is designed around a few non-negotiable rules:
 - compare model classes when the model choice can change the biological conclusion;
 - reuse established scientific software instead of rebuilding solvers without a measured reason.
 
-## v0.1 scope
+## Model scope
 
-Version 0.1 provides a verified continuum transport baseline in a bounded 2D tissue-scale domain with:
+The executable model is a verified continuum transport model in a bounded 2D tissue-scale domain with explicit physical slice thickness:
 
-- explicit physical slice thickness independent from numerical x/y resolution;
-- donor and recipient cells;
-- EV release represented as a model source term;
-- diffusion;
-- optional decay/clearance only when its parameterization is supported;
-- recipient uptake represented by an explicitly documented model;
-- spatial and temporal outputs;
-- parameter provenance;
-- analytical and numerical verification;
-- reproducible headless execution;
-- basic scientific figures generated from stored results.
+- finite donor and recipient cells;
+- EV release as a source term, optionally with a piecewise-constant time schedule;
+- diffusion and optional decay/clearance where its parameterization is supported;
+- recipient uptake with a documented model, optionally time-scheduled;
+- spatial and temporal outputs, parameter provenance and reproducible headless execution.
 
-No cargo-mediated phenotype effects, receptor-level biology, ECM binding, interstitial flow, 3D tissue or particle model will be added merely for realism. Those mechanisms are later research questions.
+Analytical layers sit beside the solver rather than inside it: steady-state length scales and threshold reach, the Colombo 2025 length-scale inference, exposure dose-response schedules, and steady 1D advection with reversible ECM binding.
+
+Not modelled: cargo-mediated phenotype effects, receptor-level biology, 3D tissue, spatial advection or binding in the solver, and particle (Smoldyn-type) models. Each is added only when a research question and evidence justify it, not for realism.
 
 ## Generate the synthetic population figure
 
@@ -141,7 +138,7 @@ vesiclescope run diffusion-uptake-factor \
 
 The workflow writes a deterministic summary, one SVG interaction figure and nine durable run bundles. It is a controlled synthetic model-behaviour experiment and **not experimental evidence**.
 
-See [product readiness](docs/product-readiness.md) and [v0.4.0 release notes](docs/releases/v0.4.0.md) for the supported product boundary and remaining scientific limitations.
+See [product readiness](docs/product-readiness.md) and [v0.5.0 release notes](docs/releases/v0.5.0.md) for the supported product boundary and remaining scientific limitations.
 
 
 ## Local interactive workspace
@@ -166,7 +163,7 @@ The current research baseline identifies BioFVM as the first continuum-engine ca
 
 ## Reproducibility
 
-The experiment contract will be designed with MIASE/SED-ML/COMBINE concepts in mind, without forcing standards where they do not fit the spatial multicellular model. Calibration components will evaluate PEtab before defining a custom fitting format.
+Every run bundle records the experiment, numerical settings, engine pin, VesicleScope revision and a payload digest. The continuum solver is deterministic, so there is no random seed to carry. Experiments, batches and stored runs can be exchanged as deterministic COMBINE/OMEX archives (see [OMEX-before-SED-ML decision](docs/research/combine-archive-interoperability.md)). Calibration has not started; PEtab will be evaluated before any custom fitting format is defined.
 
 ## What VesicleScope does not claim
 

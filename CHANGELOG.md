@@ -1,48 +1,46 @@
 # Changelog
 
-## Unreleased
+## 0.5.0
 
-### Advection and ECM binding
-
-- add an analytical steady state for advection–diffusion–loss with pseudo-first-order reversible binding to immobile matrix sites (the Sariano 2023 model class): upstream/downstream length scales, flow-axis tail fraction, retardation and bound-loss effects (#150);
-- verify against an independent finite-difference solve (second-order convergence, 2.4 × 10⁻⁴ relative error at 0.25 µm), mass balance, the no-flow planar limit and the fast-exchange relaxation limit;
-- record the Sariano 2023 FRAP EV diffusivity in laminin-rich ECM (228 µm²/min) and extend the synthesis: at the measured 0.6 µm/s tissue flow the field would be strongly one-sided, and the Colombo tail bound tolerates only 0.13–0.65 µm/s along the flow axis;
-- purely reversible binding leaves the free steady profile unchanged; it scales total signal by 1 + k_on/k_off and slows the approach to steady state.
-
-### Evidence release 2, UI and concept
-
-- expand the evidence registry to 38 sources and 46 records: human platelet-microparticle half-life, in-tissue interstitial flow, albumin interstitial diffusion, brain ECS geometry, MVB counts, and effects of histamine, androgens, estradiol, leptin, melatonin, pregnancy, hypoxia, circadian time and integrin inhibition;
-- extend the synthesis with unit-aware half-lives, separate mouse sEV and human PMP clearance, the in-tissue Péclet number and brain ECS exclusion;
-- add UI views: an evidence browser with filters, source links, cross-source synthesis and a stimulus × outcome map, plus a hormone scenario editor that runs baseline vs exposure-driven BioFVM simulations with charts; browser acceptance covers both views on desktop and mobile;
-- add `docs/vision.md` with the feasibility ladder from explanation to replacing selected experiments.
-
-### Evidence
-
-- add a curated, source-linked EV evidence registry (20 sources, 25 records: release, clearance, uptake, transport, blood concentration, size, hormone and physiological effects) with validation, query API, `ScientificParameter` conversion, SQLite export and `vesiclescope evidence` commands;
-- add a cross-source synthesis: free diffusion in tumour tissue would require local EV loss 1.4–14x faster than blood clearance, and interstitial convection (Pe up to ~3.7 at free diffusion) is missing from the transport model.
-
-### Research
-
-- add a time-resolved effect-compartment dose-response layer that turns a declared exposure into a release or uptake rate schedule, with weakest-evidence propagation and full parameter derivation;
-- add a verified BioFVM workflow comparing baseline and exposure-driven variants, a synthetic demonstration scenario and figure; uptake effects act immediately on recipients while release effects arrive after transport.
-
-### Engine
-
-- add optional piecewise-constant release and uptake rate schedules to the experiment contract, the run-bundle encoding and the native BioFVM runner (result protocol 6; runners built earlier must be rebuilt);
-- verify schedule mass balance, bit-identical unit schedules, zero-uptake segments and schedule/rate equivalence against BioFVM.
+First external constraint, an evidence registry and analytical transport extensions on top of the verified BioFVM path. Runners built by 0.4.0 must be rebuilt (`vesiclescope engine build`). VesicleScope is now licensed under Apache-2.0.
 
 ### Research
 
 - infer the transport length scale λ = √(D/k_eff) ≈ 17–25 µm constrained by the public Colombo 2025 landmarks under explicit planar, spherical-section and 2D-slab assumptions (#140);
 - add closed-form steady-state donor profiles and cumulative signal fractions, verified against the pinned BioFVM runner (max. error 0.013 at 5 µm, 0.006 at 2.5 µm grid);
-- propagate release, loss and diffusion multipliers to length scale and threshold reach as the analytical backbone for hormone effects;
-- add the reproducible three-panel length-scale figure and JSON summary.
+- propagate release, loss and diffusion multipliers to length scale and threshold reach as the analytical backbone for hormone effects, with a reproducible three-panel figure;
+- add a time-resolved effect-compartment dose-response layer that turns a declared exposure into a release or uptake rate schedule, with weakest-evidence propagation and full parameter derivation;
+- add a verified BioFVM workflow comparing baseline and exposure-driven variants; uptake effects act immediately on recipients while release effects arrive after transport;
+- add an analytical steady state for advection–diffusion–loss with pseudo-first-order reversible binding to immobile matrix sites (the Sariano 2023 model class), verified against an independent finite-difference solve with second-order convergence, mass balance, the no-flow limit and the fast-exchange relaxation limit (#150). Purely reversible binding leaves the free steady profile unchanged; it scales total signal by 1 + k_on/k_off and slows the approach to steady state.
+
+- quantify direction-averaged signal around a point source in uniform flow (exact `I0`/`K0` solutions for a 3D section along or across the flow and a 2D slab), verified against an independent plane integration to 1.3 × 10⁻⁷. Averaging raises the flow the Colombo tail bound tolerates by about 1.6× over the flow-axis worst case (3D section: 0.22–0.38 µm/s); a section across the flow tolerates any flow (#156).
+
+### Evidence
+
+- add a curated, source-linked EV evidence registry (38 sources, 47 records: release, clearance, uptake, transport, blood concentration, size, tissue geometry, flow, and hormone/physiological effects) with validation, query API, `ScientificParameter` conversion, SQLite export and `vesiclescope evidence` commands;
+- add a cross-source synthesis with unit-aware half-lives: free diffusion in tumour tissue would require local EV loss 1.4–14× faster than mouse blood clearance; interstitial convection reaches Pe ≈ 1.5–3.7; small EVs exceed typical brain extracellular channel widths; at the measured 0.6 µm/s tissue flow the field would be strongly one-sided, and the Colombo tail bound tolerates only 0.13–0.65 µm/s along the flow axis.
+
+### Engine
+
+- add optional piecewise-constant release and uptake rate schedules to the experiment contract, run-bundle encoding and native BioFVM runner; verify schedule mass balance, bit-identical unit schedules, zero-uptake segments and schedule/rate equivalence. The runner result format changed: runners built earlier must be rebuilt, and an old runner is rejected with a rebuild message.
+
+### Product
+
+- add UI views: an evidence browser with filters, source links, cross-source synthesis and a stimulus × outcome map, plus a hormone scenario editor that runs baseline vs exposure-driven BioFVM simulations with charts; browser acceptance covers both views on desktop and mobile;
+- `--runner` defaults to the engine written by `vesiclescope engine build` for `run`, `experiment run`, `experiment run-batch` and `ui`, with a clear error when it is missing; every CLI subcommand has help text (#152);
+- add `docs/vision.md` with the feasibility ladder from explanation to replacing selected experiments.
 
 ### Licensing
 
 - license VesicleScope's own code and documentation under Apache-2.0; third-party software and data keep their own terms;
 - add `CITATION.cff` for software citation.
 
+### Scientific limits
+
+- not externally biologically validated as a predictive EV model; the Colombo constraint fixes one length scale under steady linear transport, not D and k separately;
+- advection and binding are analytical (1D, steady, linear) and not part of the BioFVM runner;
+- no evidence record yet gives a hormone dose-response magnitude or an uptake effect;
+- issues #94 (mucus workbook provenance) and #83 (Smoldyn licensing and equivalence) remain open gates.
 
 ## 0.4.0
 
