@@ -25,6 +25,12 @@ from .donor_boundary import (
     distance_from_circular_donor_boundary,
     fixed_width_distance_edges,
 )
+from .advection import (
+    AdvectiveSteadyState,
+    ReversibleBinding,
+    advective_steady_state,
+    max_velocity_for_tail_bound,
+)
 from .reach import (
     LengthScaleInference,
     PerturbedReach,
@@ -54,6 +60,10 @@ from .recipient_population import (
 )
 
 __all__ = [
+    "AdvectiveSteadyState",
+    "ReversibleBinding",
+    "advective_steady_state",
+    "max_velocity_for_tail_bound",
     "LengthScaleInference",
     "PerturbedReach",
     "ReachGeometry",

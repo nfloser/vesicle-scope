@@ -319,6 +319,34 @@
       ]
     },
     {
+      "id": "ev-ecm-diffusion-frap",
+      "kind": "quantity",
+      "quantity": "ev_matrix_diffusion",
+      "value": {
+        "central": 3.8e-12
+      },
+      "unit": "m^2/s",
+      "evidence": "measured_related_context",
+      "source": "sariano-2023",
+      "locator": "section 3.2, figure 3",
+      "verification": "full-text excerpt",
+      "context": {
+        "tissue": "3 mg/mL laminin-rich ECM (growth-factor-reduced Matrigel), polymerized at 37 C",
+        "cell_line": "MCF10A, MCF10DCIS, MCF10CA1 (EV source)",
+        "measurement_method": "fluorescence recovery after photobleaching"
+      },
+      "statement": "Mean EV diffusion coefficient in laminin-rich ECM of 3.80 x 10^-12 m^2/s (about 228 um^2/min), broadly independent of cell line or integrin blocking; the authors' simulations used 1.5 x 10^-12 m^2/s and a lower literature value of 1.5 x 10^-13 m^2/s.",
+      "limitations": [
+        "Reconstituted hydrogel, not tissue; FRAP imaging temperature not stated.",
+        "Mean across conditions; no dispersion reported in the text."
+      ],
+      "tags": [
+        "transport",
+        "diffusion",
+        "ecm"
+      ]
+    },
+    {
       "id": "plasma-particle-concentration-nta",
       "kind": "quantity",
       "quantity": "plasma_particle_concentration",

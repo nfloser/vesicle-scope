@@ -64,7 +64,7 @@ class EvidencePayloadTests(unittest.TestCase):
     def test_synthesis_payload_is_json_serializable(self) -> None:
         payload = synthesis_payload()
         json.dumps(payload)
-        self.assertEqual(len(payload["lines"]), 8)
+        self.assertEqual(len(payload["lines"]), 10)
 
 
 class EvidenceHttpTests(unittest.TestCase):

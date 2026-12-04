@@ -32,7 +32,7 @@ Each level is earned by evidence, never declared.
 ## What the evidence currently says (registry, 2026-11-24)
 
 - **Transport range:** tumour EV signal implies a transport length of 17–25 µm. Free diffusion would need local capture 1.4–14× faster than mouse blood clearance. Hindered mobility or matrix binding is therefore the more economical explanation.
-- **Missing mechanism:** at physiological interstitial flow, convection is comparable to or stronger than diffusion over that length. The transport model must gain advection and ECM binding next.
+- **Convection:** at physiological interstitial flow, convection is comparable to or stronger than diffusion over that length. The analytical steady state with advection and ECM binding ([advection-ecm-binding.md](research/advection-ecm-binding.md)) shows that the tumour landmarks tolerate flow of only about 0.13–0.65 µm/s along the flow axis. Either local flow in that tumour was low, as expected for elevated tumour interstitial pressure, or loss is faster than the no-flow fit implies. Purely reversible binding does not change the free steady profile; it only scales total signal and slows the approach to steady state.
 - **Geometry:** typical brain extracellular channels (38–64 nm) are narrower than small EVs (100–130 nm). Unhindered diffusion is not expected there.
 - **Hormones:** release increases are reported for glucocorticoids, norepinephrine, histamine, androgens, estradiol, leptin, hypoxia (a non-hormonal stimulus) and physiological stress. Insulin, estradiol/progesterone, androgens and melatonin also change size or cargo. **No source yet gives a dose-response magnitude, and none reports an uptake effect.**
 - **Human kinetics:** the only human circulation half-life is for transfused platelet microparticles (about 5–6 h). Mouse small EVs clear in 2–7 min. This roughly 45–175× discrepancy is itself an open question.
@@ -55,11 +55,11 @@ Each level is earned by evidence, never declared.
 | Release, diffusion, decay, uptake; finite cell geometry; distance and density studies | done |
 | Time-dependent release and uptake (rate schedules) | done |
 | Hormone exposure → delayed dose-response → transport | done (parameters assumed until evidence exists) |
-| Curated evidence registry with cross-source synthesis | done (46 records, 38 sources) |
+| Curated evidence registry with cross-source synthesis | done (47 records, 38 sources) |
 | Import of longitudinal blood-EV measurements, phenotype and perturbation studies | done |
 | Interactive workspace: experiments, runs, two-run comparison with independent time sliders | done |
 | Evidence browser and hormone scenario editor in the UI | done |
-| Advection and ECM binding | next |
+| Advection and ECM binding | analytical steady state done; spatial engine support next |
 | Uncertainty ensembles over evidence ranges; global sensitivity | next |
 | Receptor-gated, population-specific hormone responses; marker dynamics | planned |
 | Calibration against raw measurements (Colombo, own lab data) | blocked on data |

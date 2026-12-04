@@ -10,6 +10,9 @@ themselves:
    mouse small EVs and human platelet microparticles.
 4. Interstitial flow (device range and an in-tissue measurement) -> Peclet
    number Pe = v lambda / D.
+6. Measured tissue flow with free and ECM-measured EV diffusion -> downstream
+   and upstream length scales, and the flow speed the Colombo tail bound
+   tolerates (steady advection-diffusion-loss model, flow axis).
 5. Brain extracellular space width versus EV diameter (geometric exclusion).
 
 Every output is conditional on the steady-state linear transport model. Ranges
@@ -21,8 +24,13 @@ from __future__ import annotations
 from dataclasses import dataclass
 import math
 
+from vesiclescope.analysis.advection import (
+    advective_steady_state,
+    max_velocity_for_tail_bound,
+)
 from vesiclescope.analysis.reach import stokes_einstein_diffusion_micron2_per_min
 from vesiclescope.validation import colombo_2025_length_scale_constraints
+from vesiclescope.validation.colombo_length_scale import COLOMBO_2025_TAIL_BOUND
 
 from . import EvidenceDatabase, EvidenceRecord, load_evidence
 
@@ -34,6 +42,7 @@ ASSUMED_DONOR_RADII_MICRON = (5.0, 10.0, 15.0, 20.0)
 
 _TIME_TO_MIN = {"min": 1.0, "h": 60.0, "s": 1.0 / 60.0}
 _VELOCITY_TO_UM_PER_MIN = {"um/s": 60.0, "um/min": 1.0}
+_DIFFUSION_TO_UM2_PER_MIN = {"m^2/s": 6.0e13, "cm^2/s": 6.0e9, "um^2/min": 1.0}
 
 
 def half_life_minutes(record: EvidenceRecord) -> tuple[float, float, float]:
@@ -67,6 +76,10 @@ class EvidenceSynthesis:
     peclet_at_free_diffusion: tuple[float, float]
     diffusion_for_peclet_one_micron2_per_min: tuple[float, float]
     brain_ecs_width_nm: tuple[float, float]
+    ecm_diffusion_micron2_per_min: float
+    tissue_flow_downstream_length_micron: tuple[float, float]
+    tissue_flow_upstream_length_micron: tuple[float, float]
+    flow_tolerated_by_tail_bound_micron_per_min: tuple[float, float]
 
     @staticmethod
     def _ratio(required: tuple[float, float], clearance: tuple[float, float]) -> tuple[float, float]:
@@ -124,6 +137,16 @@ class EvidenceSynthesis:
             f"{self.ev_diameter_nm[1]:g} nm: EVs "
             + ("exceed" if self.ev_exceeds_brain_ecs_width else "do not exceed")
             + " the typical channel width, so unhindered diffusion is not expected there.",
+            f"At measured tissue flow with D = {self.ecm_diffusion_micron2_per_min:.0f} (ECM FRAP)-"
+            f"{self.free_diffusion_micron2_per_min[1]:.0f} um^2/min and the loss implied by lambda, "
+            f"the field stretches to {self.tissue_flow_downstream_length_micron[0]:.0f}-"
+            f"{self.tissue_flow_downstream_length_micron[1]:.0f} um downstream and shrinks to "
+            f"{self.tissue_flow_upstream_length_micron[0]:.1f}-"
+            f"{self.tissue_flow_upstream_length_micron[1]:.1f} um upstream.",
+            f"The Colombo tail bound (<{COLOMBO_2025_TAIL_BOUND.max_fraction_beyond:.0%} beyond "
+            f"{COLOMBO_2025_TAIL_BOUND.distance_micron:g} um) tolerates flow up to only "
+            f"{self.flow_tolerated_by_tail_bound_micron_per_min[0]:.0f}-"
+            f"{self.flow_tolerated_by_tail_bound_micron_per_min[1]:.0f} um/min along the flow axis.",
         )
 
 
@@ -160,9 +183,31 @@ def synthesize(database: EvidenceDatabase | None = None) -> EvidenceSynthesis:
     factor = _VELOCITY_TO_UM_PER_MIN[flow.unit]
     v_lo, v_hi = (x * factor for x in flow.value.interval())
     tissue_v = tissue_flow.value.central * _VELOCITY_TO_UM_PER_MIN[tissue_flow.unit]
+    ecm = database.get("ev-ecm-diffusion-frap")
+    if ecm.unit not in _DIFFUSION_TO_UM2_PER_MIN:
+        raise ValueError(f"unsupported diffusion unit {ecm.unit!r} in {ecm.id}")
+    ecm_d = ecm.value.central * _DIFFUSION_TO_UM2_PER_MIN[ecm.unit]
+    downstream, upstream, tolerated = [], [], []
+    for lam in (lam_lo, lam_hi):
+        for d in (ecm_d, diffusion[1]):
+            loss = d / lam**2
+            state = advective_steady_state(
+                diffusion_micron2_per_min=d, velocity_micron_per_min=tissue_v, loss_rate_per_min=loss
+            )
+            downstream.append(state.downstream_length_scale_micron)
+            upstream.append(state.upstream_length_scale_micron)
+            limit = max_velocity_for_tail_bound(
+                diffusion_micron2_per_min=d,
+                loss_rate_per_min=loss,
+                distance_micron=COLOMBO_2025_TAIL_BOUND.distance_micron,
+                max_fraction_beyond=COLOMBO_2025_TAIL_BOUND.max_fraction_beyond,
+            )
+            if limit is None:
+                raise ValueError("Colombo tail bound violated without flow")
+            tolerated.append(limit)
     return EvidenceSynthesis(
         record_ids=(
-            size.id, retention.id, flow.id, tissue_flow.id, ecs.id,
+            size.id, retention.id, flow.id, tissue_flow.id, ecs.id, ecm.id,
             *(item.id for item in half_lives),
         ),
         ev_diameter_nm=(d_lo, d_hi),
@@ -176,4 +221,8 @@ def synthesize(database: EvidenceDatabase | None = None) -> EvidenceSynthesis:
         peclet_at_free_diffusion=(v_lo * lam_lo / diffusion[1], v_hi * lam_hi / diffusion[0]),
         diffusion_for_peclet_one_micron2_per_min=(v_lo * lam_lo, v_hi * lam_hi),
         brain_ecs_width_nm=ecs.value.interval(),
+        ecm_diffusion_micron2_per_min=ecm_d,
+        tissue_flow_downstream_length_micron=(min(downstream), max(downstream)),
+        tissue_flow_upstream_length_micron=(min(upstream), max(upstream)),
+        flow_tolerated_by_tail_bound_micron_per_min=(min(tolerated), max(tolerated)),
     )

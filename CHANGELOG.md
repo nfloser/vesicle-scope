@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Advection and ECM binding
+
+- add an analytical steady state for advection–diffusion–loss with pseudo-first-order reversible binding to immobile matrix sites (the Sariano 2023 model class): upstream/downstream length scales, flow-axis tail fraction, retardation and bound-loss effects (#150);
+- verify against an independent finite-difference solve (second-order convergence, 2.4 × 10⁻⁴ relative error at 0.25 µm), mass balance, the no-flow planar limit and the fast-exchange relaxation limit;
+- record the Sariano 2023 FRAP EV diffusivity in laminin-rich ECM (228 µm²/min) and extend the synthesis: at the measured 0.6 µm/s tissue flow the field would be strongly one-sided, and the Colombo tail bound tolerates only 0.13–0.65 µm/s along the flow axis;
+- purely reversible binding leaves the free steady profile unchanged; it scales total signal by 1 + k_on/k_off and slows the approach to steady state.
+
 ### Evidence release 2, UI and concept
 
 - expand the evidence registry to 38 sources and 46 records: human platelet-microparticle half-life, in-tissue interstitial flow, albumin interstitial diffusion, brain ECS geometry, MVB counts, and effects of histamine, androgens, estradiol, leptin, melatonin, pregnancy, hypoxia, circadian time and integrin inhibition;

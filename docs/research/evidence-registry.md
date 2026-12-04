@@ -1,7 +1,7 @@
 # EV evidence registry
 
 Issue: #146
-Status: curated release 2 (38 sources, 46 records, checked 2026-11-24)
+Status: curated release 2 (38 sources, 47 records, checked 2026-11-24; Sariano ECM FRAP diffusivity added 2026-12-01 for #150)
 
 ## Purpose
 
@@ -59,10 +59,10 @@ Validation rejects:
 | Hormones and physiological stimuli | 17 effects | glucocorticoids, norepinephrine, histamine, physical/psychosocial stress, exercise, insulin (3), estradiol (3), androgens (2), leptin, melatonin, pregnancy (2) |
 | Other stimuli and conditions | 5 effects | hypoxia (HIF-1α), circadian time of day (3), integrin inhibition |
 | Human blood kinetics | 2 quantities | transfused platelet microparticles, half-life 5.3–5.8 h (Rank 2011) |
-| Tissue geometry and flow | 4 quantities | interstitial flow 0.6 µm/s measured in tissue, albumin interstitial D, brain ECS volume fraction 0.2 and width 38–64 nm |
+| Tissue geometry and flow | 5 quantities | interstitial flow 0.6 µm/s measured in tissue, EV diffusion in laminin-rich ECM by FRAP (Sariano 2023), albumin interstitial D, brain ECS volume fraction 0.2 and width 38–64 nm |
 | Biogenesis | 1 quantity | about 200 CD63+ MVBs per HeLa cell (Verweij 2018) |
 
-Evidence categories: 27 measured in related context, 11 measured in target
+Evidence categories: 28 measured in related context, 11 measured in target
 context, 5 inferred, 3 literature estimates.
 
 ## First cross-source result
@@ -78,6 +78,8 @@ Human platelet-microparticle clearance: 0.0020-0.0022 /min; required local loss 
 Interstitial flow 9-45 um/min gives Pe = 0.38-3.66 at free diffusion; convection dominates (Pe > 1) once D < 151-1110 um^2/min.
 Measured tissue flow 36 um/min gives Pe = 1.53-2.93 at free diffusion.
 Brain extracellular space width 38-64 nm vs EV diameter 100-130 nm: EVs exceed the typical channel width, so unhindered diffusion is not expected there.
+At measured tissue flow with D = 228 (ECM FRAP)-394 um^2/min and the loss implied by lambda, the field stretches to 34-102 um downstream and shrinks to 5.6-9.4 um upstream.
+The Colombo tail bound (<5% beyond 100 um) tolerates flow up to only 8-39 um/min along the flow axis.
 ```
 
 Interpretation, conditional on the steady-state linear model:
@@ -92,7 +94,9 @@ Interpretation, conditional on the steady-state linear model:
    upper physiological interstitial flow. For any hindered diffusion below
    about 150 µm²/min, convection dominates at all flows in the range. This
    matches the conclusion of Sariano 2023 and makes advection plus ECM binding
-   the next transport extension with the strongest evidence behind it.
+   the next transport extension with the strongest evidence behind it. The
+   analytical steady state is now in place
+   ([advection-ecm-binding.md](advection-ecm-binding.md)).
 3. **The in-tissue flow measurement confirms point 2.** At 0.6 µm/s, Pe is 1.5–2.9 even at free diffusion.
 4. **Brain geometry excludes free diffusion of small EVs.** The typical channel width is smaller than the EV diameter.
 5. **Species and EV type matter for clearance.** Human platelet microparticles persist for hours, mouse small EVs for minutes. Any systemic model must keep these apart.
@@ -101,6 +105,12 @@ Interpretation, conditional on the steady-state linear model:
    90 min (exercise) is consistent with mouse blood half-lives of 2–7 min. The
    observed decay therefore probably tracks the stimulus rather than EV
    clearance. This is an interpretation, not a fitted result.
+7. **The tumour landmarks tolerate only low local flow.** With loss fixed by
+   the no-flow length scale, 0.6 µm/s would make the field 80–95% one-sided
+   and break the `<5% beyond 100 µm` bound along the flow axis. The bound
+   allows about 0.13–0.65 µm/s (flow-axis Pe ≈ 0.9–1.7), consistent with low
+   interstitial flow in pressurized tumour interiors. See
+   [advection-ecm-binding.md](advection-ecm-binding.md).
 
 ## Gaps the registry makes visible
 

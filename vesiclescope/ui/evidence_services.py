@@ -120,6 +120,12 @@ def synthesis_payload(database: EvidenceDatabase | None = None) -> dict[str, Any
         "required_loss_vs_human_pmp_clearance": list(result.required_loss_vs_human_pmp_clearance),
         "peclet_at_free_diffusion": list(result.peclet_at_free_diffusion),
         "ev_exceeds_brain_ecs_width": result.ev_exceeds_brain_ecs_width,
+        "ecm_diffusion_micron2_per_min": result.ecm_diffusion_micron2_per_min,
+        "tissue_flow_downstream_length_micron": list(result.tissue_flow_downstream_length_micron),
+        "tissue_flow_upstream_length_micron": list(result.tissue_flow_upstream_length_micron),
+        "flow_tolerated_by_tail_bound_micron_per_min": list(
+            result.flow_tolerated_by_tail_bound_micron_per_min
+        ),
     }
 
 
