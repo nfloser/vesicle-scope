@@ -25,10 +25,12 @@ from dataclasses import dataclass
 import math
 
 from vesiclescope.analysis.advection import (
+    SectionGeometry,
     advective_steady_state,
+    max_velocity_for_angle_averaged_tail_bound,
     max_velocity_for_tail_bound,
 )
-from vesiclescope.analysis.reach import stokes_einstein_diffusion_micron2_per_min
+from vesiclescope.analysis.reach import ReachGeometry, stokes_einstein_diffusion_micron2_per_min
 from vesiclescope.validation import colombo_2025_length_scale_constraints
 from vesiclescope.validation.colombo_length_scale import COLOMBO_2025_TAIL_BOUND
 
@@ -80,6 +82,7 @@ class EvidenceSynthesis:
     tissue_flow_downstream_length_micron: tuple[float, float]
     tissue_flow_upstream_length_micron: tuple[float, float]
     flow_tolerated_by_tail_bound_micron_per_min: tuple[float, float]
+    flow_tolerated_section_averaged_micron_per_min: tuple[float, float]
 
     @staticmethod
     def _ratio(required: tuple[float, float], clearance: tuple[float, float]) -> tuple[float, float]:
@@ -147,7 +150,24 @@ class EvidenceSynthesis:
             f"{COLOMBO_2025_TAIL_BOUND.distance_micron:g} um) tolerates flow up to only "
             f"{self.flow_tolerated_by_tail_bound_micron_per_min[0]:.0f}-"
             f"{self.flow_tolerated_by_tail_bound_micron_per_min[1]:.0f} um/min along the flow axis.",
+            "Averaged over directions in a 3D section containing the flow (point source, planar "
+            f"lambda) it tolerates {self.flow_tolerated_section_averaged_micron_per_min[0]:.0f}-"
+            f"{self.flow_tolerated_section_averaged_micron_per_min[1]:.0f} um/min; "
+            "a section across the flow tolerates any flow.",
         )
+
+
+def _section_tolerance(diffusion: float, length_scale: float) -> float:
+    limit = max_velocity_for_angle_averaged_tail_bound(
+        SectionGeometry.POINT_SOURCE_3D_SECTION_ALONG_FLOW,
+        diffusion_micron2_per_min=diffusion,
+        loss_rate_per_min=diffusion / length_scale**2,
+        distance_micron=COLOMBO_2025_TAIL_BOUND.distance_micron,
+        max_fraction_beyond=COLOMBO_2025_TAIL_BOUND.max_fraction_beyond,
+    )
+    if limit is None:
+        raise ValueError("Colombo tail bound violated without flow")
+    return limit
 
 
 def synthesize(database: EvidenceDatabase | None = None) -> EvidenceSynthesis:
@@ -176,9 +196,13 @@ def synthesize(database: EvidenceDatabase | None = None) -> EvidenceSynthesis:
             for diameter in (d_lo, d_hi)
         )
     )
-    lam_lo, lam_hi = colombo_2025_length_scale_constraints(
-        ASSUMED_DONOR_RADII_MICRON
-    ).length_scale_range_micron
+    constraints = colombo_2025_length_scale_constraints(ASSUMED_DONOR_RADII_MICRON)
+    lam_lo, lam_hi = constraints.length_scale_range_micron
+    lam_planar = next(
+        item.least_squares_length_scale_micron
+        for item in constraints.inferences
+        if item.geometry is ReachGeometry.PLANAR_BOUNDARY
+    )
     required = (diffusion[0] / lam_hi**2, diffusion[1] / lam_lo**2)
     factor = _VELOCITY_TO_UM_PER_MIN[flow.unit]
     v_lo, v_hi = (x * factor for x in flow.value.interval())
@@ -225,4 +249,7 @@ def synthesize(database: EvidenceDatabase | None = None) -> EvidenceSynthesis:
         tissue_flow_downstream_length_micron=(min(downstream), max(downstream)),
         tissue_flow_upstream_length_micron=(min(upstream), max(upstream)),
         flow_tolerated_by_tail_bound_micron_per_min=(min(tolerated), max(tolerated)),
+        flow_tolerated_section_averaged_micron_per_min=tuple(
+            _section_tolerance(d, lam_planar) for d in (ecm_d, diffusion[1])
+        ),
     )
