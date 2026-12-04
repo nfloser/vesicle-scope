@@ -1,6 +1,6 @@
 # Interstitial advection and reversible ECM binding
 
-Issue: #150
+Issues: #150, #156
 Status: analytical steady-state layer; verified against an independent finite-difference solve; not part of the BioFVM runner
 
 ## Why
@@ -129,16 +129,87 @@ Interpretation, conditional on the steady linear model:
   landmarks and strong hindrance (D ~ 10 µm²/min) can only coexist if local flow
   is close to zero.
 
-The flow-axis observable is a worst case. A radially averaged 2D or 3D
-measurement mixes directions oblique to the flow, which are stretched less, so
-the true tolerated flow for a radial profile is somewhat higher. Quantifying
-that needs a 2D/3D advective solution and is not attempted here.
+The flow-axis observable is a worst case. The next section quantifies the
+direction-averaged case.
+
+## Direction-averaged signal in sections (#156)
+
+A radial profile in a tissue section averages over directions. For a point
+source in uniform flow with first-order loss the steady fields are exact:
+
+```text
+3D:        c ∝ exp(a x) · exp(−β r) / r
+2D slab:   c ∝ exp(a x) · K0(β r)
+a = v / 2D,  β = √(a² + k/D)
+```
+
+Averaging `exp(a r cos θ)` over the in-plane angle gives `I0(a r)`. With the
+ring weight `r`:
+
+| Observation | In-plane radial signal | Total |
+| --- | --- | --- |
+| 3D section containing the flow axis | `exp(−β r) I0(a r)` | `1/√(β² − a²) = λ₀` |
+| 3D section across the flow | `exp(−β r)` | `1/β` |
+| 2D slab, in-plane flow | `r K0(β r) I0(a r)` | `1/(β² − a²) = λ₀²` |
+
+Without flow these reduce to the existing planar/spherical-section exponential
+and to the circular-donor slab profile with vanishing radius (tested).
+A section across the flow sees no stretching at all; flow only adds loss
+(`β > 1/λ₀`), so the profile looks **more** confined. Sections at other angles
+lie between the two 3D cases.
+
+Implementation: `angle_averaged_fraction_beyond` and
+`max_velocity_for_angle_averaged_tail_bound` in
+`vesiclescope.analysis.advection`. `exp(−x) I0(x)` uses the periodic integral
+representation (trapezoidal rule) below x = 50 and the large-argument series
+above. The radial tail integral uses composite 16-point Gauss–Legendre on
+geometric panels.
+
+Verification (`tests/test_angle_averaged_flow.py`):
+
+- `I0` against reference values and the large-argument asymptote (≤ 10⁻¹⁰);
+- no-flow limits against the existing geometries (≤ 10⁻⁷);
+- an independent oracle integrates the un-averaged field over the plane
+  (256-point angle rule, Simpson in r, numerical normalization). It agrees to
+  within 1.3 × 10⁻⁷ relative (3D section and slab, v = 10 and 36 µm/min);
+- the along-flow tails grow monotonically with flow, and the bisection hits
+  the bound.
+
+### Tolerated flow for the Colombo tail bound
+
+Each geometry uses the length scale inferred under its own no-flow model: the
+planar/spherical-section λ₀ = 24.7 µm for the 3D section, and the point-source
+slab λ₀ = 14.7 µm (circular-donor slab inference with radius → 0).
+
+| Observation | D [µm²/min] | Tolerated flow [µm/s] | Tail beyond 100 µm at 0.6 µm/s |
+| --- | --- | --- | --- |
+| flow axis (1D) | 228–394 | 0.13–0.23 | 0.19–0.36 |
+| 3D section containing the flow | 228–394 | 0.22–0.38 | 0.09–0.17 |
+| 2D slab, in-plane flow | 228–394 | 0.47–0.81 | 0.03–0.08 |
+| 3D section across the flow | any | any | < 0.003 |
+
+(1D values here are for λ₀ = 24.7 µm only; the synthesis range in the table
+above also covers the slab λ.)
+
+Direction averaging raises the tolerated flow by about 1.6× over the flow-axis
+worst case for the same λ₀. In 3D tissue sectioned along the flow, the
+landmarks still require local flow below about 0.4 µm/s at D ≥ ECM FRAP, so
+the qualitative conclusion stands. Two things weaken it:
+
+- the section orientation relative to the local flow is unknown; sections not
+  containing the flow axis tolerate more, and one across the flow tolerates any
+  flow;
+- the thin-slab idealization tolerates up to 0.8 µm/s.
+
+Without the orientation of sections relative to the flow or the raw
+per-direction data, the public landmarks cannot exclude 0.6 µm/s. They only make it unlikely for 3D tissue
+sectioned along the flow.
 
 ## Limitations
 
 - Steady state, uniform flow, linear loss and linear (unsaturated) binding.
-- 1D: a planar source or the flow axis through a point source. No 2D/3D
-  closed form for a finite donor under flow is implemented.
+- 1D, or point sources in 2D/3D. No closed form for a finite donor under flow
+  is implemented; point sources approximate donors small compared with λ₀.
 - Binding rate constants are not identifiable from Sariano's data and are not
   provided as defaults. Every value is a caller input.
 - ECM FRAP diffusivity is from a reconstituted hydrogel, not tissue.
@@ -151,6 +222,6 @@ that needs a 2D/3D advective solution and is not attempted here.
 ## Reproduce
 
 ```bash
-python -m unittest tests.test_advection_binding -v
+python -m unittest tests.test_advection_binding tests.test_angle_averaged_flow -v
 vesiclescope evidence synthesize
 ```

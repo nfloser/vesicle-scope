@@ -142,7 +142,11 @@ class EvidenceSynthesisTests(unittest.TestCase):
         self.assertAlmostEqual(tolerated[0], 8.05, delta=0.05)
         self.assertLess(tolerated[0], result.tissue_flow_velocity_micron_per_min)
         self.assertIn("ev-ecm-diffusion-frap", result.record_ids)
-        self.assertEqual(len(result.summary_lines()), 10)
+        section = result.flow_tolerated_section_averaged_micron_per_min
+        self.assertGreater(section[0], tolerated[0])
+        self.assertAlmostEqual(section[0], 13.2, delta=0.1)
+        self.assertLess(section[1], result.tissue_flow_velocity_micron_per_min)
+        self.assertEqual(len(result.summary_lines()), 11)
 
 
 if __name__ == "__main__":

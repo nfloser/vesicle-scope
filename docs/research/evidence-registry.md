@@ -109,7 +109,9 @@ Interpretation, conditional on the steady-state linear model:
    the no-flow length scale, 0.6 µm/s would make the field 80–95% one-sided
    and break the `<5% beyond 100 µm` bound along the flow axis. The bound
    allows about 0.13–0.65 µm/s (flow-axis Pe ≈ 0.9–1.7), consistent with low
-   interstitial flow in pressurized tumour interiors. See
+   interstitial flow in pressurized tumour interiors. Averaged over directions
+   in a 3D section containing the flow the bound allows 0.22–0.38 µm/s; a
+   section across the flow allows any flow. See
    [advection-ecm-binding.md](advection-ecm-binding.md).
 
 ## Gaps the registry makes visible

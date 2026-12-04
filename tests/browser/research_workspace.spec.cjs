@@ -150,7 +150,7 @@ async function exercise(browser, viewport, prefix) {
     `${prefix}: evidence matrix has too few stimulus rows`,
   );
   check(
-    (await page.locator("#synthLines li").count()) === 10,
+    (await page.locator("#synthLines li").count()) === 11,
     `${prefix}: synthesis lines missing`,
   );
   const allCards = await page.locator("#evList .ev-card").count();

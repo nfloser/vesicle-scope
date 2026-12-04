@@ -126,6 +126,9 @@ def synthesis_payload(database: EvidenceDatabase | None = None) -> dict[str, Any
         "flow_tolerated_by_tail_bound_micron_per_min": list(
             result.flow_tolerated_by_tail_bound_micron_per_min
         ),
+        "flow_tolerated_section_averaged_micron_per_min": list(
+            result.flow_tolerated_section_averaged_micron_per_min
+        ),
     }
 
 

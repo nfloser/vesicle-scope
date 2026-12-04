@@ -13,6 +13,8 @@ First external constraint, an evidence registry and analytical transport extensi
 - add a verified BioFVM workflow comparing baseline and exposure-driven variants; uptake effects act immediately on recipients while release effects arrive after transport;
 - add an analytical steady state for advection–diffusion–loss with pseudo-first-order reversible binding to immobile matrix sites (the Sariano 2023 model class), verified against an independent finite-difference solve with second-order convergence, mass balance, the no-flow limit and the fast-exchange relaxation limit (#150). Purely reversible binding leaves the free steady profile unchanged; it scales total signal by 1 + k_on/k_off and slows the approach to steady state.
 
+- quantify direction-averaged signal around a point source in uniform flow (exact `I0`/`K0` solutions for a 3D section along or across the flow and a 2D slab), verified against an independent plane integration to 1.3 × 10⁻⁷. Averaging raises the flow the Colombo tail bound tolerates by about 1.6× over the flow-axis worst case (3D section: 0.22–0.38 µm/s); a section across the flow tolerates any flow (#156).
+
 ### Evidence
 
 - add a curated, source-linked EV evidence registry (38 sources, 47 records: release, clearance, uptake, transport, blood concentration, size, tissue geometry, flow, and hormone/physiological effects) with validation, query API, `ScientificParameter` conversion, SQLite export and `vesiclescope evidence` commands;
