@@ -242,9 +242,10 @@ def max_velocity_for_tail_bound(
 
     Uses the two-sided flow-axis observable of
     :meth:`AdvectiveSteadyState.fraction_beyond`. Returns ``None`` when the
-    bound is already violated without flow. The tail fraction grows
-    monotonically with velocity, so bisection on the Péclet number is exact to
-    the returned precision (relative 1e-12).
+    bound is already violated without flow. Bisection assumes the tail
+    fraction grows monotonically with velocity; this was checked numerically
+    for d/lambda0 in 0.05-20 and Pe from 0 to about 4e9 (no violation), and
+    ``tests/test_advection_binding.py`` samples it. Precision is relative 1e-12.
     """
 
     distance = _positive(distance_micron, "distance_micron")
