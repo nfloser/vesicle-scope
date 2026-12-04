@@ -228,3 +228,37 @@ context-matched observation models and measured data before quantitative
 validation claims are justified.
 
 See [executable phenotype-specific perturbation transport](research/perturbation-transport-execution.md).
+
+
+## Final dataset-independent gap audit for v0.5.0
+
+Version 0.5.0 extends the released Linux/Windows continuum product with the
+first external constraint, the evidence registry and analytical transport
+layers. The release gate is satisfied when the exact candidate commit verifies:
+
+- the evidence registry validates (unique IDs, resolvable sources, units,
+  evidence categories, limitations) and the cross-source synthesis is
+  reproducible from the CLI, the Python API and the workspace;
+- the Colombo length-scale inference and closed-form donor profiles agree with
+  the pinned BioFVM runner within the documented grid error;
+- piecewise-constant release and uptake schedules conserve mass in BioFVM, unit
+  schedules reproduce constant-rate runs bit for bit, and runners built for an
+  older result format are rejected with a rebuild message;
+- the advection/binding closed form agrees with an independent
+  finite-difference solve (second-order convergence) and satisfies mass
+  balance and the no-flow and fast-exchange limits;
+- run bundles and experiment documents written by 0.4.0 remain readable;
+- every CLI subcommand has help text, and commands that execute simulations
+  find the engine built by `vesiclescope engine build` without a hand-typed
+  path;
+- Chromium acceptance covers the evidence browser, synthesis and hormone
+  scenario editor at desktop and mobile sizes alongside unit, package, figure,
+  Windows-native and BioFVM jobs;
+- the clean wheel contains the UI, evidence data, native runner source and
+  version 0.5.0.
+
+The release does not claim biological validity. The Colombo constraint fixes
+one length scale, not diffusion and loss separately. Advection and binding are
+analytical and not part of the solver. No registry source yet gives a hormone
+dose-response magnitude or an uptake effect. Issues #94 and #83 remain the
+external data and Smoldyn gates.
