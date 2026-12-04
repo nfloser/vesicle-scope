@@ -37,6 +37,40 @@ class CliTests(unittest.TestCase):
         self.assertEqual(raised.exception.code, 0)
         self.assertIn(__version__, parser_output.getvalue())
 
+    def test_runner_defaults_to_built_engine_path(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            missing = Path(directory) / "cache" / "biofvm_transport_runner"
+            for argv in (
+                ["run", "diffusion-uptake-factor", "--revision", "a" * 40,
+                 "--output-dir", str(Path(directory) / "out")],
+                ["ui", "--workspace", str(Path(directory) / "ws"), "--revision", "a" * 40,
+                 "--no-browser"],
+            ):
+                error = StringIO()
+                with patch("vesiclescope.cli.default_runner_path", return_value=missing), \
+                        redirect_stderr(error):
+                    status = main(argv)
+                self.assertEqual(status, 2, argv)
+                self.assertIn("vesiclescope engine build", error.getvalue())
+                self.assertIn(str(missing), error.getvalue())
+
+    def test_every_subcommand_has_help_text(self) -> None:
+        from vesiclescope.cli import _parser
+        import argparse
+
+        def walk(parser: argparse.ArgumentParser, prefix: str) -> list[str]:
+            missing = []
+            for action in parser._actions:
+                if isinstance(action, argparse._SubParsersAction):
+                    helped = {choice.dest for choice in action._choices_actions if choice.help}
+                    for name, sub in action.choices.items():
+                        if name not in helped:
+                            missing.append(f"{prefix} {name}".strip())
+                        missing.extend(walk(sub, f"{prefix} {name}"))
+            return missing
+
+        self.assertEqual(walk(_parser(), ""), [])
+
     def test_run_reports_missing_native_runner_cleanly(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             error = StringIO()

@@ -8,6 +8,16 @@ from pathlib import Path
 import sys
 
 from vesiclescope import __version__
+from vesiclescope.engines.installation import default_runner_path
+
+_RUNNER_HELP = (
+    "Compiled BioFVM transport runner; omit to use the engine built by "
+    "'vesiclescope engine build'."
+)
+_REVISION_HELP = (
+    "40- or 64-character VesicleScope source commit SHA recorded in every run "
+    "bundle, e.g. 'git rev-parse HEAD' in the checkout you installed from."
+)
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -41,8 +51,8 @@ def _parser() -> argparse.ArgumentParser:
 
     run = subparsers.add_parser("run", help="Run a reviewed built-in example.")
     run.add_argument("example", choices=("diffusion-uptake-factor",))
-    run.add_argument("--runner", type=Path, required=True)
-    run.add_argument("--revision", required=True)
+    run.add_argument("--runner", type=Path, default=None, help=_RUNNER_HELP)
+    run.add_argument("--revision", required=True, help=_REVISION_HELP)
     run.add_argument("--output-dir", type=Path, required=True)
 
     experiment = subparsers.add_parser(
@@ -51,20 +61,28 @@ def _parser() -> argparse.ArgumentParser:
     )
     experiment_commands = experiment.add_subparsers(dest="experiment_command")
 
-    export = experiment_commands.add_parser("export-example")
+    export = experiment_commands.add_parser(
+        "export-example", help="Write a reviewed experiment document template."
+    )
     export.add_argument("example", choices=("diffusion-uptake-baseline",))
     export.add_argument("--output", type=Path, required=True)
 
-    validate = experiment_commands.add_parser("validate")
+    validate = experiment_commands.add_parser(
+        "validate", help="Validate an experiment document without simulation."
+    )
     validate.add_argument("path", type=Path)
 
-    inspect = experiment_commands.add_parser("inspect")
+    inspect = experiment_commands.add_parser(
+        "inspect", help="Summarize an experiment document without simulation."
+    )
     inspect.add_argument("path", type=Path)
 
-    execute = experiment_commands.add_parser("run")
+    execute = experiment_commands.add_parser(
+        "run", help="Execute one experiment document with explicit numerics."
+    )
     execute.add_argument("path", type=Path)
-    execute.add_argument("--runner", type=Path, required=True)
-    execute.add_argument("--revision", required=True)
+    execute.add_argument("--runner", type=Path, default=None, help=_RUNNER_HELP)
+    execute.add_argument("--revision", required=True, help=_REVISION_HELP)
     execute.add_argument("--grid-spacing-micron", type=float, required=True)
     execute.add_argument("--time-step-min", type=float, required=True)
     execute.add_argument("--output", type=Path, required=True)
@@ -74,8 +92,8 @@ def _parser() -> argparse.ArgumentParser:
         help="Execute an explicit ordered set of experiment documents.",
     )
     execute_batch.add_argument("paths", type=Path, nargs="+")
-    execute_batch.add_argument("--runner", type=Path, required=True)
-    execute_batch.add_argument("--revision", required=True)
+    execute_batch.add_argument("--runner", type=Path, default=None, help=_RUNNER_HELP)
+    execute_batch.add_argument("--revision", required=True, help=_REVISION_HELP)
     execute_batch.add_argument("--grid-spacing-micron", type=float, required=True)
     execute_batch.add_argument("--time-step-min", type=float, required=True)
     execute_batch.add_argument("--output-dir", type=Path, required=True)
@@ -112,10 +130,14 @@ def _parser() -> argparse.ArgumentParser:
     )
     bundle_commands = bundles.add_subparsers(dest="bundle_command")
 
-    bundle_inspect = bundle_commands.add_parser("inspect")
+    bundle_inspect = bundle_commands.add_parser(
+        "inspect", help="Verify and summarize a completed run bundle."
+    )
     bundle_inspect.add_argument("path", type=Path)
 
-    bundle_compare = bundle_commands.add_parser("compare")
+    bundle_compare = bundle_commands.add_parser(
+        "compare", help="Compare two stored run bundles at their persisted times."
+    )
     bundle_compare.add_argument("left", type=Path)
     bundle_compare.add_argument("right", type=Path)
     bundle_compare.add_argument(
@@ -211,8 +233,8 @@ def _parser() -> argparse.ArgumentParser:
         help="Start the loopback-only local VesicleScope workspace UI.",
     )
     ui.add_argument("--workspace", type=Path, required=True)
-    ui.add_argument("--runner", type=Path, required=True)
-    ui.add_argument("--revision", required=True)
+    ui.add_argument("--runner", type=Path, default=None, help=_RUNNER_HELP)
+    ui.add_argument("--revision", required=True, help=_REVISION_HELP)
     ui.add_argument("--port", type=int, default=8765)
     ui.add_argument(
         "--no-browser",
@@ -516,6 +538,16 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "evidence":
         return _run_evidence(args)
+
+    if getattr(args, "runner", "absent") is None:
+        args.runner = default_runner_path()
+        if not args.runner.is_file():
+            print(
+                f"vesiclescope: no --runner given and the default engine {args.runner} "
+                "is not built; run 'vesiclescope engine build' or pass --runner",
+                file=sys.stderr,
+            )
+            return 2
 
     if args.command == "examples":
         _print_examples()
